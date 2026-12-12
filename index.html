@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdf3f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Daily</title>
+<style>
+:root{--bg:#fdf3f8;--card:#ffffff;--ink:#3b3550;--dim:#8a829c;--line:#efe7f3;--blue:#a9d6ff;--blueS:#d9eeff;--yel:#ffe58a;--yelS:#fff6cc;--pink:#ffb3c9;--pinkS:#ffe1ea;--lav:#e7dcf7}
+html[data-theme=sky]{--bg:#eef6ff;--line:#e1ecf8;--lav:#d6e8fb;--accent:#d9eeff}
+html[data-theme=lemon]{--bg:#fffbe8;--line:#f3ecd2;--lav:#fbf0c4;--accent:#fff1b8}
+html[data-theme=lavender]{--bg:#f5f0fd;--line:#ebe3f7;--lav:#e3d6f7;--accent:#e9ddfb}
+html[data-theme=mint]{--bg:#eefaf4;--line:#dff1e8;--lav:#d4f0e3;--accent:#d7f5e7}
+html[data-theme=peach]{--bg:#fff3ec;--line:#f6e6dc;--lav:#fde1d1;--accent:#ffe0cf}
+html[data-theme=night]{--bg:#25223a;--card:#2f2b48;--ink:#f3eefc;--dim:#a9a2c2;--line:#3b3658;--lav:#3d3760;--accent:#4a3f6b;--blueS:#2f4560;--yelS:#4d4630;--pinkS:#55354a}
+html[data-theme=night] .mk{background:#3b3658;color:#7c7598}html[data-theme=night] .mk.on{color:#2a2640}
+html[data-theme=night] .cal button{background:#3b3658}html[data-theme=night] .cal button.y,html[data-theme=night] .cal button.p,html[data-theme=night] .cal button.n,html[data-theme=night] .cal button.mix{color:#2a2640}
+html[data-theme=night] .ti button,html[data-theme=night] .dayview .marks span{background:#3b3658}
+html[data-theme=night] button.pri{background:var(--pink);color:#2a2640}html[data-theme=night] .chips button.on{background:var(--pink);color:#2a2640}
+html[data-theme=night] #toast{background:#f3eefc;color:#2a2640}html[data-theme=night] input,html[data-theme=night] textarea{background:#25223a}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.themes button{min-height:58px;padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:none;border:2px solid transparent}
+.themes button.on{border-color:var(--ink)}.themes i{width:26px;height:26px;border-radius:50%;display:block}
+.dows{display:flex;gap:5px;margin:8px 0 0}.dows button{flex:1;min-height:36px;padding:0;font-size:14px;border-radius:50%;aspect-ratio:1;max-width:40px;background:#f6f2f9;box-shadow:none;font-weight:700;color:var(--dim)}.dows button.on{background:var(--blue);color:var(--ink)}html[data-theme=night] .dows button{background:#3b3658}
+.nv{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:13px;color:var(--dim)}.nv input{width:64px;padding:4px 6px;font-size:15px;border-radius:10px;border-width:1.5px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:12px;cursor:pointer;background:var(--line)}
+.addph{display:inline-flex;align-items:center;gap:6px;background:var(--lav);border-radius:12px;padding:6px 12px;font-size:14px;cursor:pointer;margin-top:8px}
+#viewer{position:fixed;inset:0;background:rgba(20,16,30,.92);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}#viewer[hidden]{display:none}
+#viewer img{max-width:100%;max-height:70vh;border-radius:16px}#viewer .row{margin-top:12px}#viewer .cap{color:#fff;margin-top:8px;font-size:14px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmp figure{margin:0;text-align:center}.cmp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--line)}.cmp figcaption{font-size:12px;color:var(--dim);margin-top:2px}
+.strip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px}.strip button{flex:none;padding:0;min-height:0;border-radius:12px;box-shadow:none;background:none;text-align:center;font-size:11px;color:var(--dim)}.strip img{width:56px;height:56px;object-fit:cover;border-radius:12px;display:block;border:2px solid transparent}.strip button.a img{border-color:var(--blue)}.strip button.b img{border-color:var(--pink)}
+.spark{width:100%;height:60px;display:block;margin-top:6px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}#lock[hidden]{display:none}
+.dots{display:flex;gap:14px;margin:14px 0 22px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);display:block}.dots i.f{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}.pad button{height:72px;min-height:72px;border-radius:50%;font-size:26px;font-weight:600;background:var(--card)}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:12px 16px 20px}
+h1{font-size:26px;margin:4px 0 2px;font-weight:800;letter-spacing:-.01em}
+.dim{color:var(--dim)}.small{font-size:13px}
+.row{display:flex;align-items:center;gap:8px}.sp{flex:1}
+button{font:inherit;color:var(--ink);background:var(--card);border:none;border-radius:14px;padding:10px 14px;min-height:44px;cursor:pointer;box-shadow:0 1px 0 rgba(59,53,80,.06)}
+button:active{transform:scale(.97)}
+button.pri{background:var(--ink);color:#fff}
+button.soft{background:var(--lav)}
+button.pill,.dnav button.pill{width:auto;font-weight:700;min-height:0;padding:5px 14px;margin-top:4px;border-radius:999px;background:var(--blue);color:var(--ink);font-size:13px;box-shadow:none;white-space:nowrap}button.pill b{font-weight:700}
+.seg button{white-space:nowrap;font-size:14px;padding:10px 6px}
+button.ghost{background:none;box-shadow:none;color:var(--dim);text-decoration:underline;padding:6px 4px;min-height:0}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{resize:none;min-height:90px}
+.card{background:var(--card);border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(59,53,80,.05)}
+.view[hidden]{display:none}
+/* day nav */
+.dnav{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.dnav button{width:44px;padding:0;font-size:20px;background:var(--card)}
+.dnav .when{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center}
+.dnav .when>b{display:block;font-size:18px}
+.today{font-size:12px;background:var(--yelS);border-radius:10px;padding:1px 8px;margin-left:4px}
+/* tracker rows */
+.tr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1.5px solid var(--line)}
+.tr:last-child{border-bottom:none}
+.tr .nm{flex:1;min-width:0}
+.tr .nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .nm span{font-size:12px;color:var(--dim)}
+.mk{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:19px;font-weight:800;background:#f6f2f9;color:#b9b0c8;box-shadow:none}
+.mk.y.on{background:var(--blue);color:var(--ink)}
+.mk.p.on{background:var(--yel);color:var(--ink)}
+.mk.n.on{background:var(--pink);color:var(--ink)}
+.legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--dim);margin:2px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.count{display:flex;gap:6px;margin:0 0 10px}
+.count span{flex:1;text-align:center;border-radius:12px;padding:6px 2px;font-size:13px}
+/* history */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 0 4px}
+.chips button{flex:none;min-height:36px;padding:4px 14px;font-size:14px;border-radius:18px}
+.chips button.on{background:var(--ink);color:#fff}
+.seg{display:flex;background:var(--lav);border-radius:14px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;min-height:38px;background:none;box-shadow:none;border-radius:11px;font-size:15px}
+.seg button.on{background:var(--card);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .h{font-size:11px;text-align:center;color:var(--dim);padding-bottom:2px}
+.cal button{min-height:0;aspect-ratio:1;padding:0;border-radius:12px;font-size:13px;background:#f6f2f9;color:var(--ink);position:relative;box-shadow:none}
+.cal button.y{background:var(--blue)}.cal button.p{background:var(--yel)}.cal button.n{background:var(--pink)}
+.cal button.mix{background:linear-gradient(135deg,var(--blue) 0 33%,var(--yel) 33% 66%,var(--pink) 66%)}
+.cal button.td{outline:2px solid var(--ink)}
+.cal button.sel{outline:3px solid #7d6bb3}
+.cal button .nt{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.cal button.out{visibility:hidden}
+.mnav{display:flex;align-items:center;margin:0 0 8px}.mnav b{flex:1;text-align:center;font-size:17px}
+.mnav button{width:40px;min-height:36px;padding:0;font-size:18px}
+.stat{display:flex;gap:6px;margin:10px 0 0}.stat span{flex:1;text-align:center;border-radius:12px;padding:6px 2px;font-size:13px}
+.note{padding:10px 0;border-bottom:1.5px solid var(--line)}
+.note:last-child{border-bottom:none}
+.note .d{font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{background:var(--yelS);border-radius:8px;padding:0 6px;font-size:12px;color:var(--ink)}
+.note p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.dayview .marks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.dayview .marks span{border-radius:10px;padding:2px 8px;font-size:13px}
+/* settings */
+.ti{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1.5px solid var(--line)}
+.ti:last-child{border-bottom:none}
+.ti b{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti button{min-height:36px;padding:4px 10px;font-size:14px;background:#f6f2f9;box-shadow:none}
+.edit{display:grid;gap:8px;padding:8px 0 12px;border-bottom:1.5px solid var(--line)}
+.edit label{font-size:13px;color:var(--dim);display:grid;gap:4px}
+.switch{display:flex;align-items:center;gap:10px;font-size:15px}
+.switch input{width:22px;height:22px;accent-color:#7d6bb3}
+.empty{text-align:center;padding:18px 8px}
+.empty .big{font-size:42px;line-height:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px rgba(59,53,80,.06);z-index:9}
+nav button{flex:1;background:none;box-shadow:none;font-size:13px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px}
+nav button i{font-style:normal;font-size:20px;line-height:1}
+nav button.on{color:var(--ink);background:var(--accent,var(--pinkS))}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <section class="view" id="v-day"></section>
+  <section class="view" id="v-hist" hidden></section>
+  <section class="view" id="v-set" hidden></section>
+  <section class="view" id="v-trk" hidden></section>
+</main>
+<nav>
+  <button data-nav="day"><i>✿</i>Today</button>
+  <button data-nav="hist"><i>☾</i>History</button>
+  <button data-nav="set"><i>✎</i>My trackers</button>
+</nav>
+<div id="toast"></div>
+<div id="viewer" hidden></div>
+<div id="lock" hidden></div>
+<script>
+const K='daily_v1',$=id=>document.getElementById(id),uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const todayK=()=>key(new Date()),addDays=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const diffDays=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const MARK={y:['✓','Done','blue'],p:['?','Incomplete','yel'],n:['✗','Not attempted','pink']};
+function fresh(){return{trackers:[],days:{},ui:{view:'day',day:null,hv:'cal',ht:'all',hm:null,hsel:null,q:''},lastBackup:0,theme:'candy',snd:true}}
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.trackers)S=fresh();S.ui=Object.assign(fresh().ui,S.ui||{});S.ui.day=null;S.ui.hsel=null;
+let sT;function save(soon){clearTimeout(sT);const w=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Storage full. Save a backup.')}};soon?sT=setTimeout(w,350):w()}
+addEventListener('pagehide',()=>{clearTimeout(sT);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(sT);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}else{if(S.ui.view==='day'&&!document.activeElement.matches('textarea,input'))render()}});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),2000)}
+
+/* ---------- soft sounds ---------- */
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,dur,type,vol){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.02)}
+function sfx(k){if(S.snd===false)return;try{
+  if(k==='y'){tone(784,0,.18,'sine',.13);tone(1175,.07,.22,'sine',.1)}
+  else if(k==='p'){tone(659,0,.16,'triangle',.1)}
+  else if(k==='n'){tone(392,0,.16,'sine',.11);tone(330,.06,.18,'sine',.08)}
+  else if(k==='clear'){tone(520,0,.06,'sine',.06)}
+  else if(k==='tap'){tone(880,0,.05,'sine',.05)}
+  else if(k==='add'){tone(659,0,.12,'sine',.1);tone(880,.08,.16,'sine',.1)}
+  else if(k==='done'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.3,'sine',.1))}
+}catch(e){}}
+const D=k=>S.days[k]||(S.days[k]={m:{},note:''});
+const active=()=>S.trackers.filter(t=>!t.arch);
+function niceDate(k,long){const d=parse(k);return d.toLocaleDateString([],long?{weekday:'short',month:'long',day:'numeric'}:{weekday:'short',month:'short',day:'numeric'})}
+function rel(k){const n=diffDays(todayK(),k);return n===0?'Today':n===1?'Yesterday':n===-1?'Tomorrow':''}
+function dayNo(t,k){if(!(t.count||t.len)||!t.start)return null;const n=diffDays(k,t.start)+1;return n>=1&&(!t.len||n<=t.len)?n:null}
+function endK(t){return t.len?addDays(t.start,t.len-1):t.ended||null}
+const DOWL=['M','T','W','T','F','S','S'],DOWN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const dowOf=k=>(parse(k).getDay()+6)%7;
+function dowTxt(t){if(!t.dow||t.dow.length===7)return '';if(t.dow.join()==='0,1,2,3,4')return 'Weekdays';if(t.dow.join()==='5,6')return 'Weekends';return t.dow.map(i=>DOWN[i]).join(' ')}
+function onDay(t,k){if(t.arch)return false;if(t.dow&&t.dow.length<7&&!t.dow.includes(dowOf(k)))return false;if(t.len){const n=diffDays(k,t.start);return n>=0&&n<t.len}if(t.ended&&diffDays(k,t.ended)>0)return false;return true}
+function doneCount(t,m){m=m||'y';return Object.entries(S.days).filter(([k,d])=>d.m&&d.m[t.id]===m&&inRange(t,k)).length}
+function finished(t){return !!((t.len||t.ended)&&diffDays(todayK(),endK(t))>(t.ended&&!t.len?-1:0))}
+function sched(t,k){return inRange(t,k)&&(!t.dow||t.dow.length===7||t.dow.includes(dowOf(k)))}
+function inRange(t,k){const a=diffDays(k,t.start);if(a<0)return false;const e=endK(t);return !e||diffDays(k,e)<=0}
+function dayLbl(t,k){const n=dayNo(t,k);if(!n)return '';return t.len?`Day ${n} of ${t.len} · ${doneCount(t)} ✓`:`Day ${n}`}
+function go(v){S.ui.view=v;save(1);render();scrollTo(0,0)}
+const THEMES=[['candy','Cotton candy','#fde7f1'],['sky','Sky','#d9eeff'],['lemon','Lemon','#fff1b8'],['lavender','Lavender','#e3d6f7'],['mint','Mint','#d4f0e3'],['peach','Peach','#ffe0cf'],['night','Night','#2f2b48']];
+function applyTheme(){document.documentElement.dataset.theme=S.theme||'candy';const m=document.querySelector('meta[name=theme-color]');const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();m&&m.setAttribute('content',bg||'#fdf3f8')}
+function render(){applyTheme();document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+S.ui.view);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===(S.ui.view==='trk'?S.ui.tkFrom||'set':S.ui.view)));({day:rDay,hist:rHist,set:rSet,trk:rTrk})[S.ui.view]()}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');if(b.dataset.nav==='day'&&S.ui.view==='day')S.ui.day=null;go(b.dataset.nav)};
+/* ---------- TODAY ---------- */
+function rDay(){const k=S.ui.day||todayK(),d=S.days[k]||{m:{},note:''},tr=S.trackers.filter(t=>onDay(t,k)),r=rel(k),fut=diffDays(k,todayK())>=0;
+  const c={y:0,p:0,n:0};tr.forEach(t=>{const v=d.m[t.id];if(v)c[v]++});const left=tr.length-c.y-c.p-c.n;
+  $('v-day').innerHTML=`<div class="dnav"><button data-dd="-1" aria-label="Previous day">‹</button><div class="when"><b>${niceDate(k,true)}</b>${r!=='Today'?`${r?`<span class="dim small">${esc(r)}</span>`:''}<button class="pill" data-dtoday="1">Go to today ›</button>`:`<span class="dim small">Today</span>`}</div><button data-dd="1" aria-label="Next day" ${fut?'disabled style="opacity:.3"':''}>›</button></div>
+  ${(()=>{const f=S.trackers.find(t=>!t.arch&&finished(t)&&!(t.endNote||'').trim()&&diffDays(todayK(),endK(t))<=14);return f&&!S.ui.day?`<div class="card" data-open="${f.id}" style="background:var(--yelS);cursor:pointer"><b>🎉 ${esc(f.n)} is finished!</b><div class="small">Tap to write what changed and what you noticed.</div></div>`:''})()}
+  ${tr.length?`<div class="card">${tr.map(t=>{const v=d.m[t.id],dn=dayNo(t,k);const lb=dayLbl(t,k);return`<div class="tr"><div class="nm" data-open="${t.id}" style="cursor:pointer"><b>${esc(t.n)} <span style="color:var(--dim);font-weight:400">›</span></b>${lb?`<span>${lb}</span>`:''}${t.len?`<div style="height:4px;background:var(--line);border-radius:2px;margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,dn/t.len*100)}%;background:var(--blue)"></i></div>`:''}${t.num?`<div class="nv" data-stop="1"><input type="number" inputmode="decimal" step="any" data-nv="${t.id}" value="${d.v&&d.v[t.id]!=null?d.v[t.id]:''}" placeholder="0">${t.num.goal!=null?`/ ${t.num.goal}`:''} ${esc(t.num.unit||'')}</div>`:''}</div>${['y','p','n'].map(m=>`<button class="mk ${m} ${v===m?'on':''}" data-mk="${t.id},${m}" aria-label="${MARK[m][1]}">${MARK[m][0]}</button>`).join('')}</div>`}).join('')}</div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Done</span><span><i style="background:var(--yel)"></i>Incomplete</span><span><i style="background:var(--pink)"></i>Not attempted</span></div>`
+  :S.trackers.some(t=>!t.arch)?`<div class="card empty"><p class="dim" style="margin:0">Nothing to track on this day.</p></div>`:`<div class="card empty"><div class="big">✿</div><p style="font-size:18px;margin:8px 0 4px"><b>What do you want to track?</b></p><p class="dim" style="margin:0 0 12px">Sleep, water, skincare, study… you pick.</p><button class="pri" data-gonew="1">+ Add my first tracker</button></div>`}
+  <div class="card"><div class="row" style="margin-bottom:6px"><b>Notes</b><span class="sp"></span><span class="dim small" id="saved"></span></div><textarea id="note" placeholder="How did today go? Anything new or different?">${esc(d.note||'')}</textarea>
+  ${(d.ph||[]).length?`<div class="thumbs">${d.ph.map(id=>`<img data-ph="${id}" data-view="${id}" alt="Photo">`).join('')}</div>`:''}
+  ${(d.ph||[]).length<6?`<label class="addph">📷 Add a photo<input type="file" accept="image/*" id="phin" hidden></label>`:''}</div>`;fillThumbs($('v-day'));
+  fitNote()}
+function fitNote(){const t=$('note');if(t){t.style.height='auto';t.style.height=Math.max(90,t.scrollHeight)+'px'}}
+$('v-day').addEventListener('change',e=>{if(e.target.id==='phin'){const f=e.target.files[0];if(f)addPhoto(f,S.ui.day||todayK()).then(()=>rDay());e.target.value=''}});
+$('v-day').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.view){openViewer(e.target.dataset.view,S.ui.day||todayK());return}if(e.target.closest('[data-stop]'))return;const o=e.target.closest('[data-open]');if(o){openTrk(o.dataset.open,'day');return}const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset,k=S.ui.day||todayK();
+  if(ds.mk){const[id,m]=ds.mk.split(','),d=D(k);if(d.m[id]===m){delete d.m[id];sfx('clear')}else{d.m[id]=m;const tr=S.trackers.filter(t=>onDay(t,k));sfx(tr.length>1&&tr.every(t=>d.m[t.id]==='y')?'done':m)}save();
+    const tt=S.trackers.find(t=>t.id===id);if(tt&&tt.len)rDay();else b.parentNode.querySelectorAll('.mk').forEach(x=>x.classList.toggle('on',x.dataset.mk===id+','+d.m[id]));if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}return}
+  if(ds.dd){const n=addDays(k,+ds.dd);if(diffDays(n,todayK())>0)return;S.ui.day=n===todayK()?null:n;save(1);rDay();return}
+  if(ds.dtoday){S.ui.day=null;rDay();return}
+  if(ds.gonew){S.ui.adding=1;go('set');setTimeout(()=>{const i=$('newT');i&&i.focus()},50)}});
+$('v-day').addEventListener('input',e=>{if(e.target.dataset.nv){const k=S.ui.day||todayK(),d=D(k);d.v=d.v||{};const x=parseFloat(e.target.value);if(isNaN(x))delete d.v[e.target.dataset.nv];else d.v[e.target.dataset.nv]=x;save(1);return}if(e.target.id!=='note')return;const k=S.ui.day||todayK(),d=D(k);d.note=e.target.value;fitNote();save(1);const s=$('saved');if(s){s.textContent='Saved';clearTimeout(s._t);s._t=setTimeout(()=>s.textContent='',1200)}});
+/* swipe between days */
+let sx=null,sy=null;$('v-day').addEventListener('touchstart',e=>{if(e.target.closest('textarea'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('v-day').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dy)<50){const k=S.ui.day||todayK(),n=addDays(k,dx<0?1:-1);if(diffDays(n,todayK())>0)return;S.ui.day=n===todayK()?null:n;rDay()}},{passive:true});
+/* ---------- HISTORY ---------- */
+function monthKey(k){return k.slice(0,7)}
+function rHist(){const u=S.ui;if(!u.hm)u.hm=monthKey(todayK());const tr=S.trackers.filter(t=>!t.arch||Object.values(S.days).some(d=>d.m&&d.m[t.id]));
+  const top=`<h1>History</h1><div class="seg" style="margin-top:10px"><button data-hv="cal" class="${u.hv==='cal'?'on':''}">Calendar</button><button data-hv="notes" class="${u.hv==='notes'?'on':''}">Notes</button></div>`;
+  if(u.hv==='notes'){const q=(u.q||'').trim().toLowerCase(),ks=Object.keys(S.days).filter(k=>(S.days[k].note||'').trim()&&(!q||S.days[k].note.toLowerCase().includes(q))).sort().reverse();
+    $('v-hist').innerHTML=top+`<input id="nq" type="search" placeholder="Search notes… (e.g. skin, sleep)" value="${esc(u.q||'')}" style="margin-bottom:10px"><div class="card" style="padding:4px 14px">${ks.length?ks.map(k=>{const d=S.days[k],badges=S.trackers.map(t=>{const n=dayNo(t,k);return n?`<span class="badge">${esc(t.n)} · Day ${n}${t.len?' of '+t.len:''}</span>`:''}).join(''),marks=active().map(t=>d.m[t.id]?`<span title="${esc(t.n)}">${MARK[d.m[t.id]][0]}</span>`:'').join('');
+      return`<div class="note"><div class="d"><b style="color:var(--ink)">${niceDate(k)}</b>${badges}</div><p>${esc(d.note)}</p></div>`}).join(''):`<p class="dim empty">${q?'No notes match that.':'Your daily notes will show up here, newest first.'}</p>`}</div>`;return}
+  const [y,m]=u.hm.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),off=(first.getDay()+6)%7,tk=todayK();
+  let cells='';for(let i=0;i<off;i++)cells+=`<button class="out" disabled></button>`;
+  const cnt={y:0,p:0,n:0};
+  for(let dd=1;dd<=days;dd++){const k=`${y}-${pad(m)}-${pad(dd)}`,d=S.days[k],fut=diffDays(k,tk)>0;let cls='';
+    if(d&&d.m){if(u.ht==='all'){const vs=S.trackers.filter(t=>!t.arch).map(t=>d.m[t.id]).filter(Boolean);vs.forEach(v=>cnt[v]++);if(vs.length){const set=[...new Set(vs)];cls=set.length===1?set[0]:'mix'}}else{const v=d.m[u.ht];if(v){cls=v;cnt[v]++}}}
+    cells+=`<button class="${cls} ${k===tk?'td':''} ${k===u.hsel?'sel':''}" data-hd="${k}" ${fut?'disabled style="opacity:.35"':''}>${dd}${d&&(d.note||'').trim()?'<i class="nt"></i>':''}</button>`}
+  const sel=u.hsel&&S.days[u.hsel];
+  $('v-hist').innerHTML=top+`<div class="chips"><button data-ht="all" class="${u.ht==='all'?'on':''}">Everything</button>${tr.map(t=>`<button data-ht="${t.id}" class="${u.ht===t.id?'on':''}">${esc(t.n)}</button>`).join('')}</div>
+  <div class="card"><div class="mnav"><button data-hm="-1" aria-label="Previous month">‹</button><b>${first.toLocaleDateString([],{month:'long',year:'numeric'})}</b><button data-hm="1" aria-label="Next month">›</button></div>
+  <div class="cal">${['M','T','W','T','F','S','S'].map(h=>`<div class="h">${h}</div>`).join('')}${cells}</div>
+  <div class="stat"><span style="background:var(--blueS)">✓ ${cnt.y}</span><span style="background:var(--yelS)">? ${cnt.p}</span><span style="background:var(--pinkS)">✗ ${cnt.n}</span></div></div>
+  ${u.hsel?`<div class="card dayview"><div class="row"><b>${niceDate(u.hsel,true)}</b><span class="sp"></span><button class="soft" data-hedit="${u.hsel}" style="min-height:34px;padding:4px 12px;font-size:14px">Edit</button></div>
+    <div class="marks">${S.trackers.filter(t=>onDay(t,u.hsel)||(sel&&sel.m[t.id])).map(t=>{const v=sel&&sel.m[t.id];return`<span style="background:${v?`var(--${MARK[v][2]}S)`:'#f6f2f9'}">${v?MARK[v][0]:'–'} ${esc(t.n)}</span>`}).join('')||'<span class="dim">No trackers</span>'}</div>
+    ${sel&&(sel.note||'').trim()?`<p style="margin:4px 0 0;white-space:pre-wrap">${esc(sel.note)}</p>`:'<p class="dim small" style="margin:4px 0 0">No note this day.</p>'}</div>`:`<p class="dim small" style="text-align:center">Tap a day to see it. A dot means there's a note.</p>`}`}
+$('v-hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset,u=S.ui;
+  if(ds.hv)u.hv=ds.hv;else if(ds.ht)u.ht=ds.ht;else if(ds.hm){const[y,m]=u.hm.split('-').map(Number),d=new Date(y,m-1+ +ds.hm,1);u.hm=d.getFullYear()+'-'+pad(d.getMonth()+1)}
+  else if(ds.hd)u.hsel=u.hsel===ds.hd?null:ds.hd;else if(ds.hedit){u.day=ds.hedit===todayK()?null:ds.hedit;go('day');return}
+  save(1);rHist()});
+$('v-hist').addEventListener('input',e=>{if(e.target.id!=='nq')return;S.ui.q=e.target.value;const p=e.target.selectionStart;rHist();const i=$('nq');i.focus();i.setSelectionRange(p,p)});
+/* ---------- MY TRACKERS ---------- */
+function rSet(){const u=S.ui,tr=S.trackers,arch=tr.filter(t=>t.arch);
+  $('v-set').innerHTML=`<h1>My trackers</h1><p class="dim small" style="margin:0 0 12px">Add anything you want to keep track of. Only you mark it, every day.</p>
+  <div class="card"><div class="row"><input id="newT" placeholder="e.g. 8 hours sleep, skincare, water" maxlength="40" autocomplete="off"><button class="pri" data-add="1" style="flex:none">Add</button></div>
+  <div class="seg" style="margin:10px 0 8px"><button data-nl="0" class="${!u.nl?'on':''}">Every day</button><button data-nl="1" class="${u.nl?'on':''}">For a set number of days</button></div>
+  ${u.nl?`<div class="row" style="flex-wrap:wrap;gap:6px">${[7,14,30,60,90].map(n=>`<button data-nn="${n}" class="${(u.nn||30)===n?'pri':'soft'}" style="min-height:36px;padding:4px 12px">${n}</button>`).join('')}<input id="newN" type="number" min="2" max="365" inputmode="numeric" value="${u.nn||30}" style="width:84px;padding:8px"> <span class="dim small">days</span></div><div class="dim small" style="margin-top:6px">Starts today. It shows "Day 23 of ${u.nn||30}" and moves to Finished when it's done.</div>`
+  :`<label class="switch"><input type="checkbox" id="newC"> Count the days (Day 1, Day 2…)</label><div class="dim small" style="margin-top:2px">Good for new skincare, a new routine, anything where you want to see what happened on day 8.</div>`}
+  <div class="dim small" style="margin-top:10px">Which days?</div><div class="dows">${DOWL.map((l,i)=>`<button data-ndow="${i}" class="${(u.ndow||[0,1,2,3,4,5,6]).includes(i)?'on':''}" aria-label="${DOWN[i]}">${l}</button>`).join('')}</div>
+  <label class="switch" style="margin-top:10px"><input type="checkbox" id="newNum" ${u.nnum?'checked':''}> Also log a number (like hours slept)</label>
+  ${u.nnum?`<div class="row" style="margin-top:6px"><input id="newG" type="number" inputmode="decimal" placeholder="Goal, e.g. 8" style="width:50%"><input id="newU" placeholder="Unit, e.g. hours" maxlength="12" style="width:50%"></div>`:''}</div>
+  ${active().filter(t=>!finished(t)).length?`<div class="card" style="padding:4px 14px">${active().filter(t=>!finished(t)).map((t,i,a)=>u.ed===t.id?`<div class="edit"><label>Name<input id="edN" value="${esc(t.n)}" maxlength="40"></label>
+    <label class="switch"><input type="checkbox" id="edC" ${t.count?'checked':''}> Count the days</label>
+    <label>Day 1 was<input type="date" id="edS" value="${t.start||todayK()}"></label>
+    <label>How many days (leave empty for every day)<input type="number" id="edL" min="2" max="365" inputmode="numeric" value="${t.len||''}" placeholder="Every day"></label>
+    <div><div class="dim small">Which days?</div><div class="dows">${DOWL.map((l,i)=>`<button data-edow="${i}" class="${(t.dow||[0,1,2,3,4,5,6]).includes(i)?'on':''}" aria-label="${DOWN[i]}">${l}</button>`).join('')}</div></div>
+    <label>Number to log (goal and unit, leave empty for none)<div class="row"><input id="edG" type="number" inputmode="decimal" value="${t.num&&t.num.goal!=null?t.num.goal:''}" placeholder="Goal" style="width:50%"><input id="edU" value="${esc(t.num?t.num.unit:'')}" placeholder="Unit" maxlength="12" style="width:50%"></div></label>
+    <div class="row"><button class="pri" data-save="${t.id}" style="flex:1">Save</button><button data-arch="${t.id}" class="soft" style="flex:1">Hide</button></div>
+    ${u.del===t.id?`<div class="row"><button data-delyes="${t.id}" style="flex:1;background:var(--pink)">Delete with all its history</button><button data-delno="1" style="flex:1">Keep</button></div>`:`<button class="ghost small" data-del="${t.id}">Delete forever</button>`}</div>`
+    :`<div class="ti"><b data-open="${t.id}" style="cursor:pointer">${esc(t.n)}${t.len?` <span class="badge" style="font-weight:400">${diffDays(todayK(),t.start)<0?'Starts '+niceDate(t.start):'Day '+(dayNo(t,todayK())||1)+' of '+t.len}</span>`:t.count?` <span class="badge" style="font-weight:400">Day ${dayNo(t,todayK())||1}</span>`:''}${dowTxt(t)?` <span class="dim small" style="font-weight:400">${dowTxt(t)}</span>`:''}</b><button data-up="${t.id}" ${i?'':'disabled style="opacity:.3"'} aria-label="Move up">↑</button><button data-ed="${t.id}">Edit</button></div>`).join('')}</div>`:''}
+  ${S.trackers.filter(t=>!t.arch&&finished(t)).length?`<div class="card" style="padding:4px 14px"><div class="dim small" style="padding:8px 0 2px">Finished 🎉</div>${S.trackers.filter(t=>!t.arch&&finished(t)).map(t=>`<div class="ti"><b data-open="${t.id}" style="cursor:pointer">${esc(t.n)} <span class="badge" style="font-weight:400">${t.len?doneCount(t)+' of '+t.len:doneCount(t)} ✓</span></b><button data-open="${t.id}">Notes</button><button data-again="${t.id}">Again</button></div>`).join('')}</div>`:''}
+  ${arch.length?`<div class="card" style="padding:4px 14px"><div class="dim small" style="padding:8px 0 2px">Hidden (history kept)</div>${arch.map(t=>`<div class="ti"><b class="dim">${esc(t.n)}</b><button data-unarch="${t.id}">Bring back</button></div>`).join('')}</div>`:''}
+  <div class="card"><b>Look</b><div class="themes" style="margin-top:8px">${THEMES.map(([k,l,c])=>`<button data-th="${k}" class="${(S.theme||'candy')===k?'on':''}"><i style="background:${c};${k==='night'?'':'border:1.5px solid rgba(0,0,0,.06)'}"></i>${l}</button>`).join('')}</div>
+  <label class="switch" style="margin-top:12px"><input type="checkbox" id="sndT" ${S.snd===false?'':'checked'}> Soft sounds when I tick things</label></div>
+  <div class="card"><div class="row"><b class="sp">PIN lock</b>${S.pin?`<span class="badge">On</span>`:''}</div><p class="dim small" style="margin:4px 0 10px">Keeps your notes private if someone picks up your phone. It locks when you leave the app for over a minute.</p>
+  ${S.pin?`<div class="row"><button class="soft" data-pinchg="1" style="flex:1">Change PIN</button><button class="soft" data-pinoff="1" style="flex:1">Turn off</button></div>`:`<button class="soft" data-pinset="1" style="width:100%">Set a PIN</button>`}</div>
+  <div class="card"><b>Backup</b><p class="dim small" style="margin:4px 0 10px">Everything lives only on this phone. Save a backup file now and then so you never lose it. Last backup: ${S.lastBackup?new Date(S.lastBackup).toLocaleDateString():'never'}.</p>
+  <div class="row"><button class="soft" data-bk="1" style="flex:1">Save backup</button><button class="soft" data-rs="1" style="flex:1">Restore</button></div><input type="file" id="rsf" accept=".json,application/json" hidden></div>
+  ${inst?`<button class="pri" data-inst="1" style="width:100%">Install as an app</button>`:''}`}
+$('v-set').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openTrk(o.dataset.open,'set');return}const b=e.target.closest('button');if(!b||b.disabled)return;const ds=b.dataset,u=S.ui,T=id=>S.trackers.find(t=>t.id===id);
+  if(ds.nl!=null){const v=$('newT').value;u.nl=+ds.nl;rSet();$('newT').value=v;return}
+  if(ds.ndow!=null){const v=$('newT').value,i=+ds.ndow;let a=u.ndow||[0,1,2,3,4,5,6];a=a.includes(i)?a.filter(x=>x!==i):[...a,i].sort();if(!a.length)return;u.ndow=a;rSet();$('newT').value=v;return}
+  if(ds.edow!=null){const i=+ds.edow;let a=u.edow||[0,1,2,3,4,5,6];a=a.includes(i)?a.filter(x=>x!==i):[...a,i].sort();if(!a.length)return;u.edow=a;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',a.includes(+x.dataset.edow)));return}
+  if(ds.nn){const v=$('newT').value;u.nn=+ds.nn;rSet();$('newT').value=v;return}
+  if(ds.add){const v=$('newT').value.trim();if(!v){$('newT').focus();return}const len=u.nl?Math.max(2,Math.min(365,parseInt($('newN').value)||30)):null;const ndw=u.ndow&&u.ndow.length<7?u.ndow.slice():null,g=u.nnum?parseFloat(($('newG')||{}).value):NaN;const nt={id:uid(),n:v,count:len?true:$('newC').checked,len,dow:ndw,num:u.nnum?{goal:isNaN(g)?null:g,unit:(($('newU')||{}).value||'').trim()}:null,start:todayK(),created:todayK()};u.ndow=null;u.nnum=0;u.nl=0;u.nn=30;S.trackers.push(nt);save();sfx('add');openTrk(nt.id,'set',true);toast('Added '+v);return;save();rSet();toast('Added '+v);const i=$('newT');i&&i.focus();return}
+  if(ds.ed){u.ed=ds.ed;u.del=null;const tt=T(ds.ed);u.edow=tt&&tt.dow?tt.dow.slice():null}
+  else if(ds.again){const o=T(ds.again);const nt={id:uid(),n:o.n,count:o.count||!!o.len,len:o.len,start:todayK(),created:todayK()};S.trackers.push(nt);save();openTrk(nt.id,'set');toast('New round started');return}
+  else if(ds.save){const t=T(ds.save),n=$('edN').value.trim();if(n)t.n=n;t.count=$('edC').checked;t.start=$('edS').value||t.start;const L=parseInt($('edL').value);t.len=L>=2?Math.min(365,L):null;t.dow=u.edow&&u.edow.length<7?u.edow.slice():null;u.edow=null;const G=parseFloat($('edG').value),U=$('edU').value.trim();t.num=(!isNaN(G)||U)?{goal:isNaN(G)?null:G,unit:U}:null;u.ed=null;save();toast('Saved')}
+  else if(ds.arch){T(ds.arch).arch=true;u.ed=null;save();toast('Hidden. Its history is kept.')}
+  else if(ds.unarch){T(ds.unarch).arch=false;save()}
+  else if(ds.up){const a=S.trackers,i=a.findIndex(t=>t.id===ds.up);let j=i-1;while(j>=0&&a[j].arch)j--;if(j>=0){[a[i],a[j]]=[a[j],a[i]];save()}}
+  else if(ds.del)u.del=ds.del;else if(ds.delno)u.del=null;
+  else if(ds.delyes){S.trackers=S.trackers.filter(t=>t.id!==ds.delyes);Object.values(S.days).forEach(d=>d.m&&delete d.m[ds.delyes]);if(u.ht===ds.delyes)u.ht='all';u.ed=null;u.del=null;save();toast('Deleted')}
+  else if(ds.pinset||ds.pinchg){showLock('set');return}
+  else if(ds.pinoff){showLock('off');return}
+  else if(ds.th){S.theme=ds.th;save();sfx('tap');render();return}
+  else if(ds.bk){backup();return}else if(ds.rs){$('rsf').click();return}
+  else if(ds.inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;rSet()});return}
+  save(1);rSet()});
+$('v-set').addEventListener('keydown',e=>{if(e.target.id==='newT'&&e.key==='Enter'){e.preventDefault();document.querySelector('[data-add]').click()}});
+$('v-set').addEventListener('change',e=>{if(e.target.id==='newNum'){const v=$('newT').value,l=$('newC')?$('newC').checked:false;S.ui.nnum=e.target.checked?1:0;rSet();$('newT').value=v;if($('newC'))$('newC').checked=l;return}if(e.target.id==='sndT'){S.snd=e.target.checked;save();if(S.snd)sfx('y');return}if(e.target.id!=='rsf')return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.trackers)||!d.days)throw 0;
+  const have=new Set(S.trackers.map(t=>t.id));d.trackers.forEach(t=>{if(!have.has(t.id))S.trackers.push(t)});for(const[k,v]of Object.entries(d.days)){const cur=D(k);cur.m=Object.assign({},v.m||{},cur.m);cur.v=Object.assign({},v.v||{},cur.v||{});cur.ph=[...new Set([...(cur.ph||[]),...(v.ph||[])])];if(!(cur.note||'').trim())cur.note=v.note||''}save();(async()=>{for(const ph of d.photos||[]){try{await PDB.put(ph)}catch(e){}}toast('Backup restored');render()})()}catch(err){toast('That file isn\'t a Daily backup')}};r.readAsText(f);e.target.value=''});
+async function backup(){let photos=[];try{photos=await PDB.all()}catch(e){}const n=`Daily backup ${todayK()}.json`,f=new File([JSON.stringify({app:'daily',v:2,trackers:S.trackers,days:S.days,photos})],n,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});S.lastBackup=Date.now();save();rSet();return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);S.lastBackup=Date.now();save();toast('Backup saved to Downloads');rSet()}
+
+/* ---------- TRACKER PAGE ---------- */
+function openTrk(id,from,fresh){sfx('tap');S.ui.tk=id;S.ui.tkFrom=from;S.ui.tkFresh=!!fresh;S.ui.view='trk';save(1);render();scrollTo(0,0);if(fresh)setTimeout(()=>{const b=$('bn');b&&b.focus()},80)}
+function rTrk(){const t=S.trackers.find(x=>x.id===S.ui.tk);if(!t){go('set');return}const e=endK(t),fin=finished(t),today=todayK(),n=Math.max(0,Math.min(t.len||1e9,diffDays(today,t.start)+1));
+  const c={y:doneCount(t,'y'),p:doneCount(t,'p'),n:doneCount(t,'n')},dn=Object.keys(S.days).filter(k=>inRange(t,k)&&(S.days[k].note||'').trim()).sort().reverse();
+  $('v-trk').innerHTML=`<button class="ghost" data-back="1" style="text-decoration:none;font-size:15px">‹ Back</button><h1 style="margin-top:4px">${esc(t.n)}</h1>
+  <div class="dim small">${t.len?`${t.len}-day challenge · `:''}Started ${niceDate(t.start)}${e?` · ${fin?'Ended':'Ends'} ${niceDate(e)}`:''}</div>
+  ${t.len?`<div style="height:8px;background:var(--line);border-radius:4px;margin:10px 0 4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,n/t.len*100)}%;background:var(--blue)"></i></div><div class="small dim">${fin?'Finished':`Day ${n} of ${t.len}`}</div>`:''}
+  <div class="stat" style="margin:10px 0 12px"><span style="background:var(--blueS)">✓ ${c.y} done</span><span style="background:var(--yelS)">? ${c.p}</span><span style="background:var(--pinkS)">✗ ${c.n}</span></div>
+  ${(()=>{const st=trkStats(t);return`<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px 14px"><span>🔥 Streak <b>${st.cur}</b></span><span>⭐ Best <b>${st.best}</b></span>${st.mpct!=null?`<span>This month <b>${st.mpct}%</b> <span class="dim small">(${st.mdone} of ${st.mtot})</span></span>`:''}</div>${dowTxt(t)?`<div class="dim small" style="margin-top:4px">Only on: ${dowTxt(t)}</div>`:''}
+    ${t.num&&st.nums.length?`<div style="margin-top:10px"><b>${esc(t.num.unit||'Numbers')}</b> <span class="dim small">avg ${(st.nums.reduce((a,x)=>a+x[1],0)/st.nums.length).toFixed(1)}${t.num.goal!=null?` · goal ${t.num.goal}`:''}</span>${spark(st.nums,t.num.goal)}</div>`:''}</div>`})()}
+  <div id="phsec"></div>
+  <div class="card"><div class="row"><b>Beginning</b><span class="sp"></span><span class="dim small">${niceDate(t.start)}</span></div><div class="dim small" style="margin:2px 0 6px">Why are you starting? How do you feel right now?</div><textarea id="bn" data-tn="startNote" placeholder="e.g. Starting this diet because I'm always tired.">${esc(t.startNote||'')}</textarea></div>
+  <div class="card" ${fin&&!(t.endNote||'').trim()?'style="box-shadow:0 0 0 3px var(--yel)"':''}><div class="row"><b>End</b><span class="sp"></span><span class="dim small">${e?niceDate(e):'when you finish'}</span></div><div class="dim small" style="margin:2px 0 6px">What improved? What changes did you notice?</div><textarea id="en" data-tn="endNote" placeholder="e.g. On this diet I began having more energy.">${esc(t.endNote||'')}</textarea></div>
+  ${dn.length?`<div class="card" style="padding:4px 14px"><div class="dim small" style="padding:8px 0 2px">Your daily notes during this</div>${dn.map(k=>{const d=S.days[k],v=d.m&&d.m[t.id],no=diffDays(k,t.start)+1;return`<div class="note"><div class="d"><b style="color:var(--ink)">${niceDate(k)}</b><span class="badge">Day ${no}${t.len?' of '+t.len:''}</span>${v?`<span>${MARK[v][0]}</span>`:''}</div><p>${esc(d.note)}</p></div>`}).join('')}</div>`:''}
+  <button class="soft" data-share="1" style="width:100%;margin-bottom:10px">✿ Share my progress</button>
+  ${!t.len&&!t.ended?`<button class="soft" data-endit="1" style="width:100%">I'm done with this, end it today</button>`:''}${!t.len&&t.ended?`<button class="soft" data-unend="1" style="width:100%">Keep going (undo end)</button>`:''}`;
+  document.querySelectorAll('#v-trk textarea').forEach(fitT);rPhotoSec(t)}
+function rPhotoSec(t){const ph=Object.keys(S.days).filter(k=>inRange(t,k)&&(S.days[k].ph||[]).length).sort().flatMap(k=>S.days[k].ph.map(id=>({id,k})));const el=$('phsec');if(!el)return;if(!ph.length){el.innerHTML='';return}
+  const u=S.ui;let A=ph.find(x=>x.id===u.cmpA)||ph[0],B=ph.find(x=>x.id===u.cmpB)||ph[ph.length-1];const dl=x=>'Day '+(diffDays(x.k,t.start)+1);
+  el.innerHTML=`<div class="card"><div class="row"><b>Photos</b><span class="sp"></span><span class="dim small">${ph.length} photo${ph.length>1?'s':''}</span></div>${ph.length>1?`<div class="cmp" style="margin-top:8px"><figure><img data-ph="${A.id}" data-view="${A.id}"><figcaption>${dl(A)} · ${niceDate(A.k)}</figcaption></figure><figure><img data-ph="${B.id}" data-view="${B.id}"><figcaption>${dl(B)} · ${niceDate(B.k)}</figcaption></figure></div><div class="dim small" style="margin-top:6px">Tap below to compare: first tap is the left (blue), next is the right (pink).</div>`:''}<div class="strip">${ph.map(x=>`<button data-cmp="${x.id}" class="${x.id===A.id&&ph.length>1?'a':''} ${x.id===B.id&&ph.length>1?'b':''}"><img data-ph="${x.id}">${dl(x)}</button>`).join('')}</div></div>`;fillThumbs(el)}
+function fitT(t){t.style.height='auto';t.style.height=Math.max(90,t.scrollHeight)+'px'}
+$('v-trk').addEventListener('input',e=>{const x=e.target;if(!x.dataset.tn)return;const t=S.trackers.find(y=>y.id===S.ui.tk);if(!t)return;t[x.dataset.tn]=x.value;fitT(x);save(1)});
+$('v-trk').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.view&&!e.target.closest('[data-cmp]')){openViewer(e.target.dataset.view);return}const b=e.target.closest('button');if(!b)return;const ds=b.dataset,t=S.trackers.find(y=>y.id===S.ui.tk);
+  if(ds.cmp){const u=S.ui;if(u.cmpNext==='b'){u.cmpB=ds.cmp;u.cmpNext='a'}else{u.cmpA=ds.cmp;u.cmpNext='b'}rPhotoSec(t);return}
+  if(ds.share&&t){shareCard(t);return}
+  if(ds.back){go(S.ui.tkFrom||'set');return}
+  if(ds.endit&&t){t.ended=todayK();save();rTrk();toast('Ended. Write what changed below.');setTimeout(()=>{const x=$('en');x&&x.focus()},60);return}
+  if(ds.unend&&t){delete t.ended;save();rTrk();return}});
+
+/* ---------- photos (stored in IndexedDB) ---------- */
+const PDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);const q=indexedDB.open('daily-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>{this.db=q.result;res(this.db)};q.onerror=()=>rej(q.error)})},
+  async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('p',mode),st=t.objectStore('p');let out;const rq=fn(st);if(rq)rq.onsuccess=()=>out=rq.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})},
+  put(o){return this.tx('readwrite',st=>st.put(o))},get(id){return this.tx('readonly',st=>st.get(id))},del(id){return this.tx('readwrite',st=>st.delete(id))},all(){return this.tx('readonly',st=>st.getAll())}};
+const thumbCache={};
+async function thumb(id){if(thumbCache[id])return thumbCache[id];const o=await PDB.get(id);if(o)thumbCache[id]=o.t;return o?o.t:''}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=rej;im.src=u})}
+function shrink(im,max,q){const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}
+async function addPhoto(file,k){try{const im=await loadImg(file),id=uid(),o={id,k,f:shrink(im,1280,.82),t:shrink(im,240,.75)};await PDB.put(o);thumbCache[id]=o.t;const d=D(k);d.ph=[...(d.ph||[]),id];save();sfx('add');toast('Photo added')}catch(e){toast('Couldn\'t add that photo')}}
+async function fillThumbs(root){for(const img of (root||document).querySelectorAll('img[data-ph]')){if(!img.src||img.src===location.href)img.src=await thumb(img.dataset.ph)}}
+async function openViewer(id,k){const o=await PDB.get(id),v=$('viewer');if(!o){toast('Photo not found');return}v.hidden=false;v.innerHTML=`<img src="${o.f}" alt=""><div class="cap">${niceDate(o.k||k,true)}</div><div class="row"><button data-vdel="${id}" style="background:var(--pink)">Delete</button><button data-vclose="1">Close</button></div>`}
+$('viewer').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='viewer')$('viewer').hidden=true;return}
+  if(b.dataset.vclose){$('viewer').hidden=true;return}
+  if(b.dataset.vdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}const id=b.dataset.vdel;await PDB.del(id);delete thumbCache[id];Object.values(S.days).forEach(d=>{if(d.ph)d.ph=d.ph.filter(x=>x!==id)});save();$('viewer').hidden=true;toast('Photo deleted');render()}});
+/* ---------- stats ---------- */
+function trkStats(t){const today=todayK(),e=endK(t),last=e&&diffDays(e,today)<0?e:today,keys=[];for(let k=t.start;diffDays(k,last)<=0&&keys.length<800;k=addDays(k,1))if(sched(t,k))keys.push(k);
+  let best=0,run=0;for(const k of keys){const v=S.days[k]&&S.days[k].m&&S.days[k].m[t.id];if(v==='y'){run++;best=Math.max(best,run)}else if(k!==today)run=0}
+  let cur=0;for(let i=keys.length-1;i>=0;i--){const k=keys[i],v=S.days[k]&&S.days[k].m&&S.days[k].m[t.id];if(v==='y')cur++;else if(k===today)continue;else break}
+  const mk=today.slice(0,7),mkeys=keys.filter(k=>k.startsWith(mk)),mdone=mkeys.filter(k=>S.days[k]&&S.days[k].m&&S.days[k].m[t.id]==='y').length;
+  const nums=keys.map(k=>[k,S.days[k]&&S.days[k].v&&S.days[k].v[t.id]]).filter(x=>x[1]!=null);
+  return{best,cur,mpct:mkeys.length?Math.round(mdone/mkeys.length*100):null,mdone,mtot:mkeys.length,nums}}
+function spark(nums,goal){const v=nums.slice(-21).map(x=>x[1]);if(v.length<2)return '';const mx=Math.max(...v,goal||0),mn=Math.min(...v,goal!=null?goal:Infinity,0),W=300,H=60,X=i=>8+i*(W-16)/(v.length-1),Y=x=>H-6-(x-mn)/((mx-mn)||1)*(H-12);
+  return`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${goal!=null?`<line x1="0" x2="${W}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="var(--yel)" stroke-width="2" stroke-dasharray="5 4"/>`:''}<polyline fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" points="${v.map((x,i)=>X(i)+','+Y(x)).join(' ')}"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3.5" fill="var(--ink)"/>`).join('')}</svg>`}
+/* ---------- share card ---------- */
+async function shareCard(t){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),css=getComputedStyle(document.documentElement),V=n=>css.getPropertyValue(n).trim();
+  g.fillStyle=V('--bg');g.fillRect(0,0,W,H);g.fillStyle=V('--pink');g.beginPath();g.arc(980,120,260,0,7);g.fill();g.fillStyle=V('--blue');g.beginPath();g.arc(80,1250,300,0,7);g.fill();g.fillStyle=V('--yel');g.beginPath();g.arc(960,1180,140,0,7);g.fill();
+  g.fillStyle=V('--card');g.beginPath();g.roundRect(90,170,900,1000,60);g.fill();const ink=V('--ink'),dim=V('--dim'),F='system-ui,-apple-system,Roboto,sans-serif';
+  g.fillStyle=dim;g.font=`600 40px ${F}`;g.fillText(t.len?`${t.len}-DAY CHALLENGE`:'MY TRACKER',150,270);
+  g.fillStyle=ink;g.font=`800 92px ${F}`;let nm=t.n;while(g.measureText(nm).width>780&&nm.length>3)nm=nm.slice(0,-2);if(nm!==t.n)nm+='…';g.fillText(nm,150,380);
+  const c3={y:doneCount(t,'y'),p:doneCount(t,'p'),n:doneCount(t,'n')},st=trkStats(t);
+  [['y','✓',V('--blue'),'done'],['p','?',V('--yel'),'incomplete'],['n','✗',V('--pink'),'missed']].forEach(([k,ic,col,lb],i)=>{const x=150+i*270;g.fillStyle=col;g.beginPath();g.roundRect(x,440,240,200,40);g.fill();g.fillStyle='#3b3550';g.font=`800 84px ${F}`;g.fillText(String(c3[k]),x+30,550);g.font=`600 30px ${F}`;g.fillText(ic+' '+lb,x+30,610)});
+  g.fillStyle=ink;g.font=`600 40px ${F}`;g.fillText(`Best streak: ${st.best} day${st.best===1?'':'s'}`,150,720);g.fillStyle=dim;g.font=`400 34px ${F}`;g.fillText(`${niceDate(t.start)}${endK(t)?' → '+niceDate(endK(t)):''}`,150,775);
+  const note=(t.endNote||t.startNote||'').trim();if(note){g.fillStyle=ink;g.font=`italic 400 40px ${F}`;const words=note.split(/\s+/);let line='',y=870,lines=0;for(const w of words){const tl=line?line+' '+w:w;if(g.measureText('“'+tl).width>780){g.fillText((lines?'':'“')+line,150,y);y+=56;lines++;line=w;if(lines>=4){line+='…';break}}else line=tl}g.fillText((lines?'':'“')+line+'”',150,y)}
+  g.fillStyle=dim;g.font=`600 34px ${F}`;g.fillText('Daily ✿',150,1120);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([blob],`${t.n.replace(/[^\w ]/g,'').trim()||'Daily'} results.png`,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Saved to Downloads')}
+/* ---------- PIN lock ---------- */
+async function hashPin(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('daily:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of 'daily:'+p)h=(h*31+c.charCodeAt(0))>>>0;return 'h'+h}}
+let lockMode=null,pinBuf='',pinFirst='',hiddenAt=0;
+function showLock(mode){lockMode=mode;pinBuf='';pinFirst='';drawLock()}
+function drawLock(msg){const L=$('lock');if(!lockMode){L.hidden=true;return}L.hidden=false;const title={unlock:'Enter your PIN',set:'Choose a 4-digit PIN',confirm:'Type it again',off:'Enter your PIN to turn it off'}[lockMode];
+  L.innerHTML=`<div style="font-size:40px">✿</div><b style="font-size:20px;margin-top:6px">${title}</b>${msg?`<div class="small" style="color:#c0587a;margin-top:4px">${msg}</div>`:''}<div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pk="${n}">${n}</button>`).join('')}<button data-pk="x" style="font-size:15px;background:none;box-shadow:none">${lockMode==='unlock'?'Forgot?':'Cancel'}</button><button data-pk="0">0</button><button data-pk="b" style="font-size:22px">⌫</button></div>`}
+$('lock').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.pk;
+  if(b.dataset.forgotyes){localStorage.removeItem(K);try{indexedDB.deleteDatabase('daily-photos')}catch(err){}location.reload();return}
+  if(b.dataset.forgotno){drawLock();return}
+  if(k==='x'){if(lockMode==='unlock'){$('lock').innerHTML=`<div style="max-width:320px;text-align:center"><b style="font-size:20px">Forgot your PIN?</b><p class="dim">To keep your notes private, the only way past a forgotten PIN is to erase this app's data. If you saved a backup file, you can restore everything after.</p><button data-forgotyes="1" style="width:100%;background:var(--pink)">Erase and start over</button><button data-forgotno="1" style="width:100%;margin-top:8px">Go back</button></div>`;return}lockMode=null;drawLock();return}
+  if(k==='b'){pinBuf=pinBuf.slice(0,-1);drawLock();return}
+  if(pinBuf.length<4){pinBuf+=k;sfx('tap')}drawLock();if(pinBuf.length<4)return;
+  const p=pinBuf;await new Promise(r=>setTimeout(r,120));
+  if(lockMode==='set'){pinFirst=p;lockMode='confirm';pinBuf='';drawLock();return}
+  if(lockMode==='confirm'){if(p===pinFirst){S.pin=await hashPin(p);save();lockMode=null;drawLock();toast('PIN is on');render()}else{lockMode='set';pinBuf='';drawLock('Those didn\'t match. Try again.')}return}
+  const ok=(await hashPin(p))===S.pin;if(!ok){pinBuf='';drawLock('Wrong PIN');const d=$('dots');d&&d.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(60)}catch(err){}return}
+  if(lockMode==='off'){delete S.pin;save();toast('PIN is off')}lockMode=null;drawLock();render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(S.pin&&hiddenAt&&Date.now()-hiddenAt>60000&&!lockMode)showLock('unlock')});
+/* install button on Android */
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(S.ui.view==='set')rSet()});
+render();if(S.pin)showLock('unlock');
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
